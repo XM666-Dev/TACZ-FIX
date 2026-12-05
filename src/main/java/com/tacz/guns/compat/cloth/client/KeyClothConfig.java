@@ -23,6 +23,10 @@ public class KeyClothConfig {
                 .setDefaultValue(false).setTooltip(Component.translatable("config.tacz.client.key.auto_reload.desc"))
                 .setSaveConsumer(KeyConfig.AUTO_RELOAD::set).build());
 
+        key.addEntry(entryBuilder.startBooleanToggle(Component.translatable("config.tacz.client.key.reload_on_empty_shoot"), KeyConfig.RELOAD_ON_EMPTY_SHOOT.get())
+                .setDefaultValue(false).setTooltip(Component.translatable("config.tacz.client.key.reload_on_empty_shoot.desc"))
+                .setSaveConsumer(KeyConfig.RELOAD_ON_EMPTY_SHOOT::set).build());
+
         key.addEntry(new OpenGunPackDirEntry(Component.literal("test")));
     }
 }

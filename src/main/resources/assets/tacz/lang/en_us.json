@@ -270,6 +270,8 @@
   "config.tacz.client.key.hold_to_crawl.desc": "True if you want to hold the crawl button to crawl",
   "config.tacz.client.key.auto_reload": "Auto Reload",
   "config.tacz.client.key.auto_reload.desc": "Try to reload automatically when the gun is empty",
+  "config.tacz.client.key.reload_on_empty_shoot": "Reload on Empty Shoot",
+  "config.tacz.client.key.reload_on_empty_shoot.desc": "Try to reload when the shoot key is pressed while the gun is empty",
   "config.tacz.client.render": "Render",
   "config.tacz.client.render.gun_lod_render_distance": "Gun Lod Render Distance",
   "config.tacz.client.render.gun_lod_render_distance.desc": "How far to display the lod model, 0 means always display",

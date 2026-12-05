@@ -9,6 +9,7 @@ import com.tacz.guns.api.item.gun.FireMode;
 import com.tacz.guns.client.gameplay.LocalPlayerSprint;
 import com.tacz.guns.client.sound.SoundPlayManager;
 import com.tacz.guns.compat.controllable.ControllableCompat;
+import com.tacz.guns.config.client.KeyConfig;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
@@ -33,6 +34,7 @@ public class ShootKey {
             GLFW.GLFW_MOUSE_BUTTON_LEFT,
             "key.category.tacz");
     private static boolean lastTimeShootSuccess = false;
+    private static boolean lastTimeShootDown = false;
     private static boolean controllerShootDown = false;
 
     @SubscribeEvent
@@ -47,6 +49,9 @@ public class ShootKey {
         if (player == null || player.isSpectator()) {
             return;
         }
+        boolean isShootDown = SHOOT_KEY.isDown() || controllerShootDown;
+        boolean shootKeyPressed = isShootDown && !lastTimeShootDown;
+        lastTimeShootDown = isShootDown;
         ItemStack mainHandItem = player.getMainHandItem();
         if (mainHandItem.getItem() instanceof IGun iGun) {
             FireMode fireMode = iGun.getFireMode(mainHandItem);
@@ -54,7 +59,10 @@ public class ShootKey {
                     .map(index -> index.getGunData().getBurstData().isContinuousShoot())
                     .orElse(false);
             IClientPlayerGunOperator operator = IClientPlayerGunOperator.fromLocalPlayer(player);
-            boolean isShootDown = SHOOT_KEY.isDown() || controllerShootDown;
+            if (shootKeyPressed && KeyConfig.RELOAD_ON_EMPTY_SHOOT.get() && ReloadKey.tryReloadEmptyGun(player)) {
+                LocalPlayerSprint.stopSprint = true;
+                return;
+            }
             boolean canContinuouslyShoot = fireMode == FireMode.AUTO || isBurstAuto;
             boolean shouldCharge = isShootDown && (canContinuouslyShoot || !lastTimeShootSuccess);
             if (operator.chargeShoot(shouldCharge)) {

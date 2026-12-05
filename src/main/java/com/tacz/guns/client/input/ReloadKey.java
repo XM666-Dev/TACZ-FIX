@@ -55,6 +55,23 @@ public class ReloadKey {
         return isPress && onReloadPress();
     }
 
+    public static boolean tryReloadEmptyGun(LocalPlayer player) {
+        ItemStack currentGunItem = player.getMainHandItem();
+        if (!(currentGunItem.getItem() instanceof IGun iGun) || iGun.useInventoryAmmo(currentGunItem)) {
+            return false;
+        }
+        boolean countChamberAmmo = TimelessAPI.getCommonGunIndex(iGun.getGunId(currentGunItem))
+                .map(gunIndex -> gunIndex.getGunData().getBolt() != Bolt.OPEN_BOLT)
+                .orElse(false);
+        int ammoCount = iGun.getCurrentAmmoCount(currentGunItem)
+                + (iGun.hasBulletInBarrel(currentGunItem) && countChamberAmmo ? 1 : 0);
+        if (ammoCount > 0) {
+            return false;
+        }
+        IClientPlayerGunOperator.fromLocalPlayer(player).reload();
+        return true;
+    }
+
     @OnlyIn(Dist.CLIENT)
     @SubscribeEvent
     public static void autoReload(PlayerTickEvent.Pre event) {
@@ -73,21 +90,6 @@ public class ReloadKey {
         if (IClientPlayerGunOperator.fromLocalPlayer(player).getDataHolder().autoReloadSuppressed) {
             return;
         }
-        ItemStack currentGunItem = player.getMainHandItem();
-        if (player.getMainHandItem().getItem() instanceof IGun iGun) {
-            // 如果使用背包直读，且没有换弹冷却机制，则在输入时就屏蔽换弹
-            if (iGun.useInventoryAmmo(player.getMainHandItem())) {
-                return;
-            }
-            boolean flag = TimelessAPI.getCommonGunIndex(iGun.getGunId(currentGunItem))
-                    .map(gunIndex -> gunIndex.getGunData().getBolt() != Bolt.OPEN_BOLT)
-                    .orElse(false);
-
-            int ammoCount = iGun.getCurrentAmmoCount(currentGunItem) + (iGun.hasBulletInBarrel(currentGunItem) && flag ? 1 : 0);
-            if (ammoCount > 0) {
-                return;
-            }
-            IClientPlayerGunOperator.fromLocalPlayer(player).reload();
-        }
+        tryReloadEmptyGun(player);
     }
 }
